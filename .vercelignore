@@ -1,0 +1,14 @@
+# Ignore local agent directories and socket files from Vercel edge upload
+hermes/
+openclaw/
+claude/
+strix/
+strix-config/
+*.sock
+*.pid
+*.lock
+*.db*
+*.mp3
+*.png
+node_modules/
+.git/
