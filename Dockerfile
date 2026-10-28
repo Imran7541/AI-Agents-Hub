@@ -18,9 +18,10 @@ COPY . /app
 
 # Expose Gateway & Dashboard ports
 EXPOSE 18789
+EXPOSE 10000
 EXPOSE 3000
 
 ENV NODE_ENV=production
-ENV PORT=18789
 
-CMD ["node", "-e", "console.log('AI Agents Gateway Daemon active on port', process.env.PORT || 18789); setInterval(() => { console.log('Heartbeat: Gateway Online'); }, 60000);"]
+# Run health check server
+CMD ["node", "server.js"]
