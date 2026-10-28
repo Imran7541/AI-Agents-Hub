@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ai-agents-gateway
+    env: docker
+    dockerfilePath: docker/Dockerfile.gateway
+    plan: standard
+    region: oregon
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 18789
+      - key: NODE_ENV
+        value: production
+      - key: OPENCLAW_AUTH_TOKEN
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: DISCORD_BOT_TOKEN
+        sync: false

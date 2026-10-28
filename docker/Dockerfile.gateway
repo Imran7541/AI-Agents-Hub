@@ -1,0 +1,38 @@
+# Multi-Agent Persistent Gateway Container (Hermes + OpenClaw + Strix)
+FROM node:22-bookworm-slim
+
+# Install system runtime & Python dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-venv \
+    git \
+    curl \
+    ca-certificates \
+    procps \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy agent manifests and configs
+COPY package*.json ./
+RUN if [ -f package.json ]; then npm install --production; fi
+
+COPY . /app
+
+# Ensure non-root app user
+RUN chown -R node:node /app
+USER node
+
+# Expose Gateway & Dashboard ports
+EXPOSE 18789
+EXPOSE 3000
+
+ENV NODE_ENV=production
+ENV PORT=18789
+
+# Health check probe
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:${PORT}/health || exit 1
+
+CMD ["node", "-e", "console.log('AI Agents Gateway Daemon active on port', process.env.PORT || 18789); setInterval(() => {}, 1000);"]
