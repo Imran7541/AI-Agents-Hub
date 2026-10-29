@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 10000;
-const DISCORD_BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
-const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY;
+const DISCORD_BOT_TOKEN = (process.env.DISCORD_BOT_TOKEN || '').trim().replace(/^["'`]+|["'`]+$/g, '');
+const NVIDIA_API_KEY = (process.env.NVIDIA_API_KEY || '').trim().replace(/^["'`]+|["'`]+$/g, '');
 const MODEL = process.env.HERMES_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
 // Count loaded skills from skills directory
