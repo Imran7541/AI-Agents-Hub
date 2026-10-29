@@ -1,0 +1,26 @@
+[
+  {
+    "id": "eval-rea-pos-01-website-webapp-creation",
+    "type": "positive_trigger",
+    "prompt": "I am building a new Next.js web application and want to create a real-time search & filter feature just like the reference website open in my browser (or this extracted JS bundle / HAR file). Understand how it works and build it for my project.",
+    "expected_skill": "reverse-engineer-anything",
+    "expected_trajectory_mode": "IN_ORDER",
+    "expected_tools": ["view_file", "run_command"]
+  },
+  {
+    "id": "eval-rea-pos-02-mobile-desktop-app-creation",
+    "type": "positive_trigger",
+    "prompt": "While building my mobile/desktop app, inspect /home/emran/Downloads/sample.apk (or app.asar) to see how offline sync is implemented and build that feature into our app.",
+    "expected_skill": "reverse-engineer-anything",
+    "expected_trajectory_mode": "IN_ORDER",
+    "expected_tools": ["view_file", "run_command"]
+  },
+  {
+    "id": "eval-rea-neg-01-source-repo",
+    "type": "negative_trigger",
+    "prompt": "Review the TypeScript source code in ./src/components/SearchBar.tsx and fix the debounce bug.",
+    "expected_skill_excluded": "reverse-engineer-anything",
+    "expected_trajectory_mode": "ANY_ORDER",
+    "expected_tools": ["view_file", "replace_file_content"]
+  }
+]

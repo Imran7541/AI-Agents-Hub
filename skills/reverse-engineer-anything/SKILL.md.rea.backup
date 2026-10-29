@@ -1,0 +1,70 @@
+---
+name: reverse-engineer-anything
+description: >-
+  Automatically reverse-engineers reference websites, web apps, mobile apps (Android APKs),
+  desktop apps (Electron/ASAR, .NET, native ELF/PE/Mach-O binaries), JavaScript/WASM
+  bundles, and network/runtime captures (HAR/SAZ/PCAP/live browser) using REA (rea-agents).
+  Use automatically whenever creating or building a website, web application, or mobile/desktop
+  app and needing to inspect how an existing site/app feature works, extract API/state/UI
+  logic, decompile artifacts, or reconstruct features without source code. Do NOT use when
+  only editing the user's own local source files with no external/compiled target to inspect.
+metadata:
+  version: "42"
+  source: "https://github.com/morluto/rea"
+---
+
+# REA: Reverse Engineer Anything (`reverse-engineer-anything`)
+
+Automatically activate this skill during **website, web app, mobile app, or desktop app development** whenever you need to reverse-engineer, inspect, or understand how an existing website, app, bundle, API flow, or binary works so you can build or adapt that feature into the user's project.
+
+## When to Auto-Trigger (Website & App Creation)
+- The user is building a **website, web application, mobile app, or desktop app** and asks to replicate, understand, or adapt a feature/behavior from a reference website, live browser tab, JS/WASM bundle, HAR network capture, Android APK, Electron app, or native binary.
+- You encounter an opaque third-party bundle, minified client script, packaged app, or network trace while building an application and need to extract its exact logic, routes, schemas, or state machine.
+
+## When NOT to Use
+- Ordinary editing or refactoring of the user's own local source-code repository when no reverse engineering or external/compiled artifact inspection is needed.
+
+## 1. Auto-Triggered "Inspect -> Spec -> Build" Workflow (For Website & App Creation)
+Whenever triggered while creating a website or application, execute this pipeline automatically without waiting for manual tool-routing instructions:
+1. **Identify & Inspect the Reference Target**:
+   - **Live Website / Web App (Open in Browser)**: Call `list_browser_targets` (or inspect captured traffic via `inspect_web_network_capture` on `.har`/`.saz` files) to passively observe DOM/accessibility trees, loaded script sources, source maps, storage keys, and API shapes.
+   - **Frontend JS / Bundled Web Assets / Electron App**: Call `recover_javascript_sources` (for minified/bundled JS) and `analyze_javascript_application` (for JS trees or `.asar` bundles) to extract module graphs, imports, IPC boundaries, and state logic.
+   - **WebAssembly Module (`.wasm`)**: Call `inspect_wasm_artifact` to recover exports, imports, and WAT representation.
+   - **Mobile App (Android `.apk`)**: Call `inspect_android_package` -> `search_android_classes` -> `inspect_android_method` / `trace_android_references` to extract mobile business logic and API endpoints.
+   - **Desktop / Native Binary (ELF, PE, Mach-O, .NET, Go)**: Call `open_binary` (Hopper/Ghidra/IDA), `inspect_managed_artifact` (.NET), or `inspect_go_binary` to recover pseudocode, symbols, and call graphs.
+2. **Synthesize Feature Blueprint (`specs/<feature>.md`)**:
+   - Translate the REA Evidence record (`normalized_result`, `evidence_id`, recovered routes, data schemas, and UI state transitions) directly into the project's SDD specification (`specs/<feature>.md` using Hybrid Markdown + YAML + Gherkin BDD).
+3. **Implement Cleanly in User's Project (`src/` & `tests/`)**:
+   - Build a clean, original, production-grade implementation of the discovered feature in the user's target stack, citing the REA Evidence and noting any static/runtime unknowns.
+
+## 2. Connect Only When Needed
+1. **Prefer MCP Tools First**: If REA MCP tools (`open_binary`, `analyze_javascript_application`, `inspect_android_package`, `list_browser_targets`, etc.) are already registered in the session, call them directly without running `rea doctor` or `rea setup`.
+2. **CLI Fallback**: If MCP tools are not yet connected, run `npx -y rea-agents@latest <subcommand> --json` (or `rea <subcommand> --json` if installed globally) automatically via `run_command`.
+3. **Readiness & Setup (Only on Blocker)**:
+   - Check Antigravity registration: `npx -y rea-agents@latest doctor --client antigravity --json`
+   - Plan registration (dry-run first): `npx -y rea-agents@latest setup --client antigravity --dry-run --json`
+   - Consult [connection-and-recovery.md](./references/connection-and-recovery.md) if a provider (Ghidra, Hopper, IDA) or tool is unavailable.
+
+## 3. Target Routing Matrix
+
+Select the entry tool based on the artifact supplied or needed during development:
+
+| Target Artifact | Primary MCP Tool / CLI Command | Reference Guide |
+| :--- | :--- | :--- |
+| **ASAR or Electron / JS app directory** | `analyze_javascript_application` (`npx -y rea-agents@latest analyze-javascript-application <PATH> --json`) | [javascript-applications.md](./references/javascript-applications.md) |
+| **Minified / Bundled Website JS** | `recover_javascript_sources` -> `analyze_javascript_application` | [javascript-applications.md](./references/javascript-applications.md) |
+| **Live Website / Browser Tab** | `list_browser_targets` / `capture_web_screenshot` | [runtime-observation.md](./references/runtime-observation.md) |
+| **Website Network Captures (HAR, SAZ, PCAP, qlog)** | `inspect_web_network_capture` / `inspect_pcap_capture` / `inspect_packet_capture` | [runtime-observation.md](./references/runtime-observation.md) |
+| **Android APK classes, methods, or xrefs** | `inspect_android_package` -> `search_android_classes` -> `inspect_android_method` | [android-applications.md](./references/android-applications.md) |
+| **Native binary (ELF, PE, Mach-O, Go, NativeAOT)** | `open_binary` -> decompile/symbols/xrefs (requires Hopper, Ghidra, or IDA) | [native-and-artifacts.md](./references/native-and-artifacts.md) |
+| **Archive / package inventory (ZIP, APK, IPA, MSIX, DMG)** | `open_binary` -> `inspect_artifact` | [native-and-artifacts.md](./references/native-and-artifacts.md) |
+| **Managed .NET PE/CLI assembly** | `inspect_managed_artifact` | [native-and-artifacts.md](./references/native-and-artifacts.md) |
+| **Firmware image** | `inspect_firmware_regions` / `extract_firmware` | [native-and-artifacts.md](./references/native-and-artifacts.md) |
+| **WebAssembly (`.wasm`)** | `inspect_wasm_artifact` | [native-and-artifacts.md](./references/native-and-artifacts.md) |
+| **EVM bytecode carrier** | `inspect_evm_interface` | [native-and-artifacts.md](./references/native-and-artifacts.md) |
+| **Logic / signal traces** | `decode_signal_recording` | [runtime-observation.md](./references/runtime-observation.md) |
+| **Live Electron runtime** | `list_electron_targets` | [runtime-observation.md](./references/runtime-observation.md) |
+
+## 4. Evidence & Verification Protocol
+- Always ground explanations and feature reconstructions in the concrete Evidence records (symbols, pseudocode, module boundaries, call graphs, digests) returned by REA.
+- Explicitly state any unknowns or static-analysis limitations alongside findings. See [evidence-workflows.md](./references/evidence-workflows.md).

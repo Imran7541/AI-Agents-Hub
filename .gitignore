@@ -50,3 +50,5 @@ openclaw/
 claude/
 strix/
 strix-config/
+.vercel
+.env*

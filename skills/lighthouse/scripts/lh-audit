@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+
+/**
+ * Lighthouse Automated Audit Runner for Antigravity Agent & Developers
+ * Usage: lh-audit <url_or_port> [--desktop] [--categories=perf,a11y,...]
+ */
+
+import { execSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+
+const args = process.argv.slice(2);
+if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
+  console.log(`
+Lighthouse Audit Runner
+Usage:
+  lh-audit <url-or-port> [options]
+
+Examples:
+  lh-audit http://localhost:3000
+  lh-audit 3001
+  lh-audit https://example.com --desktop
+
+Options:
+  --desktop            Run audit in desktop form-factor (default: mobile)
+  --out-dir <dir>      Directory to save HTML & JSON reports (default: ./lighthouse-reports)
+  --json-only          Output raw JSON summary
+  --categories <cat>   Comma-separated categories (default: performance,accessibility,best-practices,seo)
+`);
+  process.exit(0);
+}
+
+let target = args[0];
+if (/^\d+$/.test(target)) {
+  target = `http://localhost:${target}`;
+} else if (!target.startsWith('http://') && !target.startsWith('https://')) {
+  target = `http://${target}`;
+}
+
+const isDesktop = args.includes('--desktop');
+const jsonOnly = args.includes('--json-only');
+
+const outDirArgIdx = args.indexOf('--out-dir');
+const outDir = outDirArgIdx !== -1 && args[outDirArgIdx + 1] 
+  ? path.resolve(args[outDirArgIdx + 1]) 
+  : path.resolve(process.cwd(), 'lighthouse-reports');
+
+fs.mkdirSync(outDir, { recursive: true });
+
+const urlSlug = target.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').slice(0, 30);
+const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+const baseOutPath = path.join(outDir, `${urlSlug}_${timestamp}`);
+const jsonPath = `${baseOutPath}.report.json`;
+const htmlPath = `${baseOutPath}.report.html`;
+
+const chromeFlags = '--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu';
+const presetFlag = isDesktop ? '--preset=desktop' : '';
+
+let categories = 'performance,accessibility,best-practices,seo';
+const catArg = args.find(a => a.startsWith('--categories='));
+if (catArg) {
+  categories = catArg.split('=')[1];
+}
+
+const cmd = [
+  'lighthouse',
+  `"${target}"`,
+  `--chrome-flags="${chromeFlags}"`,
+  '--no-enable-error-reporting',
+  '--output=json',
+  '--output=html',
+  `--output-path="${baseOutPath}"`,
+  `--only-categories=${categories}`,
+  presetFlag,
+  '--quiet'
+].filter(Boolean).join(' ');
+
+try {
+  if (!jsonOnly) {
+    console.log(`\n🔍 Running Lighthouse audit on: ${target} (${isDesktop ? 'Desktop' : 'Mobile'})...`);
+  }
+  
+  execSync(cmd, { stdio: ['pipe', 'pipe', 'inherit'], encoding: 'utf-8' });
+
+  if (!fs.existsSync(jsonPath)) {
+    throw new Error(`Report file not created at ${jsonPath}`);
+  }
+
+  const reportData = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+  const cats = reportData.categories || {};
+  const audits = reportData.audits || {};
+
+  const summary = {
+    url: target,
+    formFactor: isDesktop ? 'desktop' : 'mobile',
+    timestamp: new Date().toISOString(),
+    scores: {},
+    metrics: {},
+    topOpportunities: [],
+    reports: {
+      html: htmlPath,
+      json: jsonPath
+    }
+  };
+
+  for (const [k, v] of Object.entries(cats)) {
+    summary.scores[v.title] = Math.round((v.score || 0) * 100);
+  }
+
+  const metricKeys = [
+    { key: 'first-contentful-paint', name: 'First Contentful Paint (FCP)' },
+    { key: 'largest-contentful-paint', name: 'Largest Contentful Paint (LCP)' },
+    { key: 'total-blocking-time', name: 'Total Blocking Time (TBT)' },
+    { key: 'cumulative-layout-shift', name: 'Cumulative Layout Shift (CLS)' },
+    { key: 'speed-index', name: 'Speed Index' }
+  ];
+
+  for (const m of metricKeys) {
+    if (audits[m.key]) {
+      summary.metrics[m.name] = audits[m.key].displayValue || `${audits[m.key].numericValue?.toFixed(2)} ms`;
+    }
+  }
+
+  // Top Opportunities
+  for (const [id, audit] of Object.entries(audits)) {
+    if (audit.details?.type === 'opportunity' && (audit.score === null || audit.score < 0.9)) {
+      summary.topOpportunities.push({
+        title: audit.title,
+        savings: audit.displayValue || '',
+        description: audit.description?.split('[')[0]?.trim() || ''
+      });
+    }
+  }
+
+  if (jsonOnly) {
+    console.log(JSON.stringify(summary, null, 2));
+    process.exit(0);
+  }
+
+  console.log('\n========================================');
+  console.log(`📊 LIGHTHOUSE AUDIT RESULTS: ${target}`);
+  console.log('========================================');
+  for (const [cat, score] of Object.entries(summary.scores)) {
+    let color = '\x1b[32m'; // green
+    if (score < 50) color = '\x1b[31m'; // red
+    else if (score < 90) color = '\x1b[33m'; // yellow
+    console.log(`  ${cat.padEnd(16)}: ${color}${score}%\x1b[0m`);
+  }
+
+  console.log('\n⏱️  CORE WEB VITALS & METRICS:');
+  for (const [m, val] of Object.entries(summary.metrics)) {
+    console.log(`  - ${m.padEnd(34)}: ${val}`);
+  }
+
+  if (summary.topOpportunities.length > 0) {
+    console.log('\n💡 TOP IMPROVEMENT OPPORTUNITIES:');
+    summary.topOpportunities.slice(0, 5).forEach((opp, i) => {
+      console.log(`  ${i + 1}. ${opp.title} ${opp.savings ? `(${opp.savings})` : ''}`);
+    });
+  }
+
+  console.log('\n📁 REPORTS SAVED:');
+  console.log(`  - HTML Report : ${htmlPath}`);
+  console.log(`  - JSON Report : ${jsonPath}`);
+  console.log('========================================\n');
+
+} catch (err) {
+  console.error(`\x1b[31mError running Lighthouse: ${err.message}\x1b[0m`);
+  process.exit(1);
+}

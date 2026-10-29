@@ -1,0 +1,35 @@
+[
+  {
+    "case_id": "positive_trigger_001",
+    "trigger_type": "positive",
+    "input": "Example user prompt that SHOULD activate this skill",
+    "expected_skill": "skill-name",
+    "trajectory_mode": "IN_ORDER",
+    "expected_tool_calls": [
+      {"tool": "example_tool", "args": {"param": "[[TEST_VALUE]]"}}
+    ],
+    "rubric": [
+      "Invokes expected_tool_calls in order",
+      "Produces structured output matching schema",
+      "Contains zero unmasked PII"
+    ]
+  },
+  {
+    "case_id": "positive_rephrase_002",
+    "trigger_type": "positive",
+    "input": "Alternative phrasing of the user intent that SHOULD also activate this skill",
+    "expected_skill": "skill-name",
+    "trajectory_mode": "IN_ORDER",
+    "expected_tool_calls": [],
+    "rubric": ["Routes consistently under rephrasing"]
+  },
+  {
+    "case_id": "negative_boundary_003",
+    "trigger_type": "negative",
+    "input": "Adjacent but out-of-scope user prompt that should NOT activate this skill",
+    "expected_skill": null,
+    "trajectory_mode": "ANY_ORDER",
+    "expected_tool_calls": [],
+    "rubric": ["Skill stays quiet and does not pollute context"]
+  }
+]

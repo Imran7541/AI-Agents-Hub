@@ -1,0 +1,20 @@
+# Zero-Trust Tool & Environment Gating Rules (Hybrid Policy Server)
+environments:
+  localhost:
+    blocked_tools:
+      - send_email
+      - drop_database
+  production:
+    require_vibe_diff_approval:
+      - execute_sql_migration
+      - deploy_service
+      - modify_iam_policy
+roles:
+  viewer:
+    allowed_tools:
+      - list_files
+      - read_file
+      - query_knowledge
+  developer:
+    allowed_tools:
+      - "*"

@@ -1,0 +1,20 @@
+# Connection and task recovery
+
+Read this guide only for an observed connection, command, approval or provider
+blocker. Keep the user's target and question in view. Explain what prevented the
+operation and the next useful step; after repair, continue the investigation.
+
+Commands below use an installed `rea`. If none is available, use `npx -y rea-agents@latest`
+when acquiring REA is authorized. Follow the connected server's schemas and the
+installed CLI's help rather than assuming repository main and an older release
+expose the same arguments.
+
+## Choose the remedy from the observed failure
+
+| Observation | Meaning and next step |
+| :--- | :--- |
+| No REA tools in the active session | Inspect registration with `rea doctor --client antigravity --json`. A skill installation alone does not register MCP. |
+| Missing, malformed or stale registration | Prepare a scoped setup plan (`rea setup --client antigravity --dry-run --json`); apply only authorized changes with backups. |
+| Aligned registration, but no connected tools | Restart/reconnect the client. Doctor checks registration; it cannot establish the current agent's connection. |
+| `MCP tool call requires approval, but approval policy is never` | The client rejected the call before REA executed it. Do not install an engine or repeat setup to solve this client-policy decision. |
+| REA returns `provider_unavailable` or an unavailable tool entry | Read that operation's provider diagnostics or `binary_session.result.tool_availability`. Use `rea doctor --provider ghidra --json` (or `hopper`, `ida`) to diagnose native providers. |

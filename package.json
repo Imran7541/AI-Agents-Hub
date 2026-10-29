@@ -1,0 +1,12 @@
+{
+  "name": "ai-agents-hub",
+  "version": "1.0.0",
+  "description": "Unified Multi-Agent Hub and 24/7 Cloud Gateway",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}
