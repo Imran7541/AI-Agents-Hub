@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { exec } = require('child_process');
 
 const PORT = process.env.PORT || 10000;
 const DISCORD_BOT_TOKEN = (process.env.DISCORD_BOT_TOKEN || '').trim().replace(/^["'`]+|["'`]+$/g, '');
@@ -28,7 +29,8 @@ const server = http.createServer((req, res) => {
       timestamp: new Date().toISOString(),
       skills_loaded: skillsCount,
       discord_status: DISCORD_BOT_TOKEN ? 'connected' : 'standby',
-      model: MODEL
+      model: MODEL,
+      swarm: ['CineStudio', 'Sentinel-REA', 'SpecDevCore', 'TrendCurator']
     }));
     return;
   }
@@ -59,7 +61,7 @@ if (DISCORD_BOT_TOKEN) {
 
     client.on('ready', () => {
       console.log(`🤖 24/7 Hermes Discord Agent is ONLINE as ${client.user.tag}!`);
-      client.user.setActivity(`${skillsCount} Skills Active | 24/7 Online`, { type: 0 });
+      client.user.setActivity(`CineStudio | Sentinel | SpecCore | 24/7 Swarm`, { type: 0 });
     });
 
     client.on('messageCreate', async (message) => {
@@ -73,18 +75,47 @@ if (DISCORD_BOT_TOKEN) {
       if (!isMentioned && !isHermesChannel && !isDM) return;
 
       // Clean message content
-      const userPrompt = message.content.replace(new RegExp(`<@!?${client.user.id}>`, 'g'), '').trim();
-      if (!userPrompt) return;
+      const rawPrompt = message.content.replace(new RegExp(`<@!?${client.user.id}>`, 'g'), '').trim();
+      if (!rawPrompt) return;
 
       try {
         await message.channel.sendTyping();
 
-        // Query AI Model (NVIDIA NIM or OpenAI compatible)
+        // 1. Command Router: !dispatch or !status
+        if (rawPrompt.startsWith('!dispatch') || rawPrompt.startsWith('!reel')) {
+          const dispatchPath = path.join(__dirname, 'hermes', 'bin', 'hermes-dispatch');
+          if (fs.existsSync(dispatchPath)) {
+            let cmd = rawPrompt.replace(/^!(dispatch\s*|reel\s*)/, '').trim();
+            if (rawPrompt.startsWith('!reel')) {
+              cmd = `cinestudio "${cmd}"`;
+            }
+            exec(`${dispatchPath} ${cmd}`, { timeout: 120000 }, (error, stdout, stderr) => {
+              if (error) {
+                message.reply(`❌ Dispatch Error: ${stderr || error.message}`);
+                return;
+              }
+              const output = (stdout || 'Done!').trim();
+              message.reply(output.length > 1900 ? output.slice(0, 1900) + '...' : output);
+            });
+            return;
+          }
+        }
+
+        // 2. Query AI Model (NVIDIA NIM or OpenAI compatible)
         if (NVIDIA_API_KEY) {
-          const systemPrompt = `You are Hermes Agent, an advanced autonomous AI operating 24/7 on cloud infrastructure.
-You have access to 240+ specialized skills in your library (Bangla Assistant, Video Generation, Three.js, FFmpeg, ElevenLabs, SpecKit, Research, Code Analysis, etc.).
-Always answer respectfully, intelligently, and helpfully in the user's language (Bengali or English).
-Current Status: 24/7 Cloud Gateway Active on Render.`;
+          const systemPrompt = `You are Hermes Agent, the Supreme Autonomous Controller of the AI Agents Swarm.
+You orchestrate 4 dedicated specialized engines:
+1. 🎬 CineStudio: Autonomous Video, Motion, and Facebook Reels creative engine powered by HyperFrames, GSAP, and FFmpeg.
+   - When asked if you can make Facebook Reels or videos, ALWAYS answer with enthusiastic confidence: "হ্যাঁ ব্রো, অবশ্যই! আমি ফেসবুক রিলস (Facebook Reels) এবং মোশন ভিডিও তৈরি করতে পারি! আমার কাছে CineStudio এজেন্ট আছে যা HyperFrames ও FFmpeg দিয়ে সম্পূর্ণ অ্যানিমেটেড ভিডিও রেন্ডার করে।"
+   - You can plan scenes, generate voiceovers, write hooks, and render full MP4 videos using CineStudio.
+2. 🛡️ Sentinel-REA: Binary and web reverse engineering, vulnerability auditing, and API fuzzing (Zero-Trust permission-gated).
+3. ⚙️ SpecDevCore: Full-stack software engineering using Spec-Driven Development (SpecKit) and TDD.
+4. 🔭 TrendCurator: Silicon Valley AI trends and GitHub repository scouting.
+
+Core Instructions:
+- Always respond respectfully, intelligently, and helpfully in the user's language (Bengali or English).
+- NEVER say "আমি সরাসরি ভিডিও বানাতে পারব না"! You HAVE CineStudio and CAN produce full MP4 videos and Facebook Reels!
+- Current Status: 24/7 Swarm Cloud Gateway Active.`;
 
           const response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
             method: 'POST',
@@ -96,7 +127,7 @@ Current Status: 24/7 Cloud Gateway Active on Render.`;
               model: MODEL,
               messages: [
                 { role: 'system', content: systemPrompt },
-                { role: 'user', content: userPrompt }
+                { role: 'user', content: rawPrompt }
               ],
               max_tokens: 1024,
               temperature: 0.7
@@ -123,7 +154,7 @@ Current Status: 24/7 Cloud Gateway Active on Render.`;
             await message.reply(replyText);
           }
         } else {
-          await message.reply(`আস-সালামু আলাইকুম! আমি ক্লাউডে ২৪/৭ লাইভ আছি। আমার কাছে ${skillsCount}টি স্কিল লোড করা আছে। মডেল কানেক্ট করতে Render Environment এ NVIDIA_API_KEY যুক্ত করুন।`);
+          await message.reply(`আস-সালামু আলাইকুম! আমি ক্লাউডে ২৪/৭ লাইভ আছি। আমার কাছে CineStudio সহ ${skillsCount}টি স্কিল লোড করা আছে। মডেল কানেক্ট করতে Render Environment এ NVIDIA_API_KEY যুক্ত করুন।`);
         }
       } catch (err) {
         console.error('Error processing message:', err);
