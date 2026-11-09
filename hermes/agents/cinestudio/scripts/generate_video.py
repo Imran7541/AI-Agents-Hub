@@ -76,8 +76,16 @@ def render_demo_video(topic: str = "AI Agents Revolution", duration: int = 5, ou
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="CineStudio Video Generation Engine")
-    parser.add_argument("--topic", default="Autonomous Multi-Agent AI Swarm", help="Video topic or script idea")
+    parser.add_argument("positional_topic", nargs="*", help="Optional positional topic")
+    parser.add_argument("--topic", default=None, help="Video topic or script idea")
     parser.add_argument("--duration", type=int, default=5, help="Target duration in seconds")
     parser.add_argument("--output", default=None, help="Output MP4 file path")
     args = parser.parse_args()
-    render_demo_video(args.topic, args.duration, args.output)
+
+    topic = args.topic
+    if not topic and args.positional_topic:
+        topic = " ".join(args.positional_topic)
+    if not topic:
+        topic = "Autonomous Multi-Agent AI Swarm"
+
+    render_demo_video(topic, args.duration, args.output)
