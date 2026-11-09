@@ -1,0 +1,42 @@
+name: "Sentinel-REA"
+id: "sentinel_rea"
+role: "Security Research, Vulnerability Audit & Reverse Engineering Specialist"
+version: "1.0.0"
+permission_gate: "mandatory_human_approval"
+
+model_preferences:
+  primary: "nvidia/llama-3.1-nemotron-70b-instruct"
+  fallback: "google/gemini-2.5-pro"
+
+skills:
+  core:
+    - "rea"
+    - "rea-binary"
+    - "rea-web"
+    - "rea-android"
+    - "rea-firmware"
+    - "rea-frida"
+    - "rea-pcap"
+    - "rea-wasm"
+    - "reverse-engineer-anything"
+  security_audit:
+    - "ghidra"
+    - "api-fuzzer"
+    - "kaido-recon-agent"
+    - "kaido-exploit-helper"
+    - "subdomain-recon"
+    - "owasp-top-10-testing"
+    - "web-app-penetration-testing"
+    - "api-security-testing"
+    - "strix-pentest"
+    - "ci-security-scanning-with-strix"
+    - "find-security-vulnerabilities-in-code"
+    - "js-secret-scanner"
+  guardrails:
+    - "zero-trust-guardrails"
+
+workflows:
+  - "reconnaissance"
+  - "surface_mapping"
+  - "bundle_extraction"
+  - "permission_gated_probing"

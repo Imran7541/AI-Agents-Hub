@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "historyId": "3301769b-2974-4636-96ce-297de6e33e86",
+  "currentRevision": "e7502f65-5ee4-4f32-9436-fe36fd3c7123",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "1a68041fc901ff835682a2a8d6f63c96dbb0b9eef8fb0971e97a79eaf69303d3",
+      "content": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/1a/1a68041fc901ff835682a2a8d6f63c96dbb0b9eef8fb0971e97a79eaf69303d3"
+    },
+    "CLAUDE.md": {
+      "hash": "1a68041fc901ff835682a2a8d6f63c96dbb0b9eef8fb0971e97a79eaf69303d3",
+      "content": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/1a/1a68041fc901ff835682a2a8d6f63c96dbb0b9eef8fb0971e97a79eaf69303d3"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "40358b38adc522a48999a578ddd82d035b8413e9fb217cc69eec32bafd072fcc",
+      "content": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/40/40358b38adc522a48999a578ddd82d035b8413e9fb217cc69eec32bafd072fcc"
+    },
+    "meta.json": {
+      "hash": "cb7f643808cf9f7e2ee50b1200726b51ef5dbd471c19a120b0d1d5c95976253c",
+      "content": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/cb/cb7f643808cf9f7e2ee50b1200726b51ef5dbd471c19a120b0d1d5c95976253c"
+    },
+    "package.json": {
+      "hash": "866421d0ca3828f248d9fbe604dac4635faebed0124150a647cccc0131f428ad",
+      "content": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/86/866421d0ca3828f248d9fbe604dac4635faebed0124150a647cccc0131f428ad"
+    }
+  },
+  "revisions": {
+    "df720990-21f3-4bba-ba53-e4b9671396d3": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794106326648,
+      "endedAt": 1794106326649,
+      "files": {
+        "index.html": {
+          "before": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/c8/c8f8af27d678d132e05f09499a9b5e979207e40b83240760b2070a22f0b2925c",
+          "after": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/0b/0bfa43c929ec8fc663f06665b99ddb6e3e9d0bea53556a8ecad4bbe5124669c0"
+        }
+      }
+    },
+    "e7502f65-5ee4-4f32-9436-fe36fd3c7123": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794113386022,
+      "endedAt": 1794113386023,
+      "files": {
+        "index.html": {
+          "before": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/0b/0bfa43c929ec8fc663f06665b99ddb6e3e9d0bea53556a8ecad4bbe5124669c0",
+          "after": "/home/emran/.cache/hyperframes/history/3301769b-2974-4636-96ce-297de6e33e86/blobs/40/40358b38adc522a48999a578ddd82d035b8413e9fb217cc69eec32bafd072fcc"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "b700d635-78c4-4987-bbb3-dc50ac98777d",
+      "completedAt": 1794113406237,
+      "output": "/tmp/hf_raw_video.mp4",
+      "status": "completed",
+      "revision": "e7502f65-5ee4-4f32-9436-fe36fd3c7123"
+    },
+    "retainedRevisions": [
+      "e7502f65-5ee4-4f32-9436-fe36fd3c7123",
+      "df720990-21f3-4bba-ba53-e4b9671396d3"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

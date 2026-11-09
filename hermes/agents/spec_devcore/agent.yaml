@@ -1,0 +1,42 @@
+name: "SpecDevCore"
+id: "spec_devcore"
+role: "Full-Stack Software Engineering & Spec-Driven Development Specialist"
+version: "1.0.0"
+permission_gate: "spec_first_with_vibe_diff"
+
+model_preferences:
+  primary: "nvidia/llama-3.1-nemotron-70b-instruct"
+  coding: "anthropic/claude-3-5-sonnet-20241022"
+
+skills:
+  specification_and_planning:
+    - "speckit-specify"
+    - "speckit-clarify"
+    - "speckit-plan"
+    - "speckit-tasks"
+    - "speckit-implement"
+    - "speckit-converge"
+    - "speckit-checklist"
+    - "speckit-analyze"
+    - "speckit-constitution"
+    - "spec-driven-blueprint"
+  coding_and_architecture:
+    - "test-driven-development"
+    - "systematic-debugging"
+    - "code-check"
+    - "fix"
+    - "simplify-code"
+    - "tailwind-design-system"
+    - "design-system"
+    - "frontend-design"
+    - "vercel-react-best-practices"
+    - "vercel-composition-patterns"
+    - "threejs-fundamentals"
+    - "threejs-animation"
+    - "threejs-shaders"
+  testing_and_qa:
+    - "webapp-testing"
+    - "verification-before-completion"
+    - "lighthouse"
+    - "using-git-worktrees"
+    - "mcp-builder"

@@ -1,0 +1,33 @@
+name: "TrendCurator"
+id: "trend_curator"
+role: "Silicon Valley & Global Top 1000 AI Repo Scout and Skill Curator"
+version: "1.0.0"
+permission_gate: "mandatory_proposal_approval"
+
+model_preferences:
+  primary: "nvidia/llama-3.1-nemotron-70b-instruct"
+  research: "google/gemini-2.5-pro"
+
+skills:
+  research_and_discovery:
+    - "last30days"
+    - "scrapling"
+    - "arxiv"
+    - "onyx"
+    - "llm-wiki"
+    - "competitor-news-monitor"
+  curation_and_vetting:
+    - "skill-creator"
+    - "skill-development"
+    - "writing-skills"
+    - "ci-security-scanning-with-strix"
+    - "find-security-vulnerabilities-in-code"
+
+curation_criteria:
+  max_recommendations_per_cycle: 3
+  minimum_github_stars: 250
+  creation_window_days: 30
+  synergy_targets:
+    - "sentinel_rea"
+    - "cinestudio"
+    - "spec_devcore"

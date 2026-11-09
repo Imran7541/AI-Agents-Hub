@@ -1,0 +1,18 @@
+# Sentinel-REA Skill Manifest & Path Bindings
+rea=/home/emran/.hermes/skills/openclaw-imports/rea
+rea-binary=/home/emran/.hermes/skills/openclaw-imports/rea-binary
+rea-web=/home/emran/.hermes/skills/openclaw-imports/rea-web
+rea-android=/home/emran/.hermes/skills/openclaw-imports/rea-android
+rea-firmware=/home/emran/.hermes/skills/openclaw-imports/rea-firmware
+rea-frida=/home/emran/.hermes/skills/openclaw-imports/rea-frida
+rea-pcap=/home/emran/.hermes/skills/openclaw-imports/rea-pcap
+rea-wasm=/home/emran/.hermes/skills/openclaw-imports/rea-wasm
+ghidra=/home/emran/.hermes/skills/research/ghidra
+api-fuzzer=/home/emran/.hermes/skills/research/api-fuzzer
+subdomain-recon=/home/emran/.hermes/skills/research/subdomain-recon
+kaido-recon-agent=/home/emran/.hermes/skills/antigravity-skills/kaido-recon-agent
+kaido-exploit-helper=/home/emran/.hermes/skills/antigravity-skills/kaido-exploit-helper
+owasp-top-10-testing=/home/emran/.hermes/skills/antigravity-skills/owasp-top-10-testing
+strix-pentest=/home/emran/.hermes/skills/antigravity-skills/strix-pentest
+js-secret-scanner=/home/emran/.hermes/skills/antigravity-skills/js-secret-scanner
+zero-trust-guardrails=/home/emran/.hermes/skills/antigravity-skills/zero-trust-guardrails

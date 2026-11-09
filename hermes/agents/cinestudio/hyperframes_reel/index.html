@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>CineStudio Left-In Right-Out Master Reel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background-color: #f7f8fa;
+        font-family: 'Montserrat', 'Hind Siliguri', sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background-color: #f7f8fa;
+        background-image: 
+          linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+      
+      /* Scene Container */
+      .scene {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* Top Badge */
+      .badge-top {
+        margin-top: 150px;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #64748b;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 10px 28px;
+        border-radius: 999px;
+        border: 1px solid rgba(0,0,0,0.06);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      }
+
+      /* Single Focused macOS Window Card - Perfectly Centered at left: 70px */
+      .mac-window {
+        position: absolute;
+        top: 510px;
+        left: 70px;
+        width: 940px;
+        background: #ffffff;
+        border-radius: 46px;
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.13), 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 38px 48px 52px 48px;
+        transform-origin: center center;
+        will-change: transform, opacity;
+      }
+
+      /* Window Header Bar */
+      .mac-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        position: relative;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #f1f3f5;
+        margin-bottom: 30px;
+      }
+      .mac-dots {
+        display: flex;
+        gap: 11px;
+      }
+      .dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+      }
+      .dot-red { background: #ff5f56; }
+      .dot-yellow { background: #ffbd2e; }
+      .dot-green { background: #27c93f; }
+
+      .url-bar {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #f1f3f7;
+        padding: 8px 30px;
+        border-radius: 999px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Agent Circle Avatar & Header */
+      .avatar-circle {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+      }
+      .av-blue { background: #e0f2fe; border: 3px solid #0071e3; }
+      .av-purple { background: #f3e8ff; border: 3px solid #8e44ad; }
+      .av-green { background: #dcfce7; border: 3px solid #16a34a; }
+      .av-amber { background: #fef3c7; border: 3px solid #d97706; }
+      .av-red { background: #fee2e2; border: 3px solid #dc2626; }
+      .av-indigo { background: #e0e7ff; border: 3px solid #4f46e5; }
+      .av-gold { background: #fef9c3; border: 3px solid #ca8a04; }
+
+      .card-title {
+        font-size: 44px;
+        font-weight: 800;
+        color: #0f172a;
+        text-align: center;
+        line-height: 1.2;
+        margin-bottom: 10px;
+      }
+      .card-subtitle {
+        font-size: 23px;
+        font-weight: 600;
+        color: #64748b;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      /* Feature / Bullet List */
+      .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 100%;
+        margin-bottom: 15px;
+      }
+      .feature-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1e293b;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+      }
+      .feat-icon-svg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+      }
+
+      /* Floating Bottom Edge Badge */
+      .badge-bottom {
+        position: absolute;
+        bottom: -28px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 14px 38px;
+        border-radius: 999px;
+        font-size: 23px;
+        font-weight: 700;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        white-space: nowrap;
+      }
+      .badge-warning { background: #fff8eb; color: #b45309; border: 2px solid #fcd34d; }
+      .badge-success { background: #eefcf3; color: #15803d; border: 2px solid #86efac; }
+      .badge-neutral { background: #f1f5f9; color: #334155; border: 2px solid #cbd5e1; }
+      .badge-info { background: #eff6ff; color: #1d4ed8; border: 2px solid #93c5fd; }
+      .badge-purple { background: #faf5ff; color: #7e22ce; border: 2px solid #d8b4fe; }
+
+      /* Subtitle Section - Centered at left: 40px */
+      .subtitle-container {
+        position: absolute;
+        bottom: 190px;
+        left: 40px;
+        width: 1000px;
+        text-align: center;
+        padding: 0 20px;
+      }
+      .subtitle-text {
+        font-size: 50px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.45;
+        font-family: 'Hind Siliguri', 'Montserrat', sans-serif;
+      }
+      .hl-red { color: #ff3b30; }
+      .hl-blue { color: #0071e3; }
+      .hl-green { color: #16a34a; }
+      .hl-amber { color: #d97706; }
+      .hl-purple { color: #8e44ad; }
+      .hl-indigo { color: #4f46e5; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="76"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- SCENE 1 (0.0s - 7.2s): Traditional Team -->
+      <div id="scene1" class="scene clip" data-start="0" data-duration="7.2">
+        <div class="badge-top">TRADITIONAL SOFTWARE TEAM</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 legacy-team.structure</div>
+          </div>
+          <div class="avatar-circle av-amber">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div class="card-title">Traditional Dev Team</div>
+          <div class="card-subtitle">Developer • Designer • Tester • PM</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">👨‍💻</span><span>Developer writes features manually</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🎨</span><span>Designer makes Figma mockups</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🧪</span><span>Tester checks bugs and edge cases</span></div>
+          </div>
+          <div class="badge-bottom badge-warning">👥 Multiple Humans Required</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">একটি সফটওয়্যার তৈরি করতে আগে <span class="hl-red">একাধিক মানুষের</span> প্রয়োজন হতো</div>
+        </div>
+      </div>
+
+      <!-- SCENE 2 (7.2s - 12.8s): The Big Question (SOLVED: Crisp Robot + Question Mark Vector SVG) -->
+      <div id="scene2" class="scene clip" data-start="7.2" data-duration="5.6">
+        <div class="badge-top">THE BIG QUESTION</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 ai-software-team.ai</div>
+          </div>
+          <div class="avatar-circle av-blue" style="position:relative;">
+            <!-- Pristine Vector Robot with Glowing Visor & Red Question Mark Badge -->
+            <svg width="68" height="68" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="36" y1="8" x2="36" y2="16" stroke="#0071e3" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="36" cy="7" r="4" fill="#0071e3"/>
+              <rect x="13" y="17" width="46" height="38" rx="12" fill="#eff6ff" stroke="#0071e3" stroke-width="3.5"/>
+              <rect x="7" y="29" width="6" height="14" rx="3" fill="#0071e3"/>
+              <rect x="59" y="29" width="6" height="14" rx="3" fill="#0071e3"/>
+              <rect x="20" y="24" width="32" height="18" rx="6" fill="#1e293b"/>
+              <circle cx="28" cy="33" r="3.5" fill="#38bdf8"/>
+              <circle cx="44" cy="33" r="3.5" fill="#38bdf8"/>
+              <line x1="28" y1="46" x2="44" y2="46" stroke="#0071e3" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="56" cy="16" r="13" fill="#ff3b30" stroke="#ffffff" stroke-width="2.5"/>
+              <text x="56" y="22" font-family="'Montserrat', sans-serif" font-size="16" font-weight="900" fill="#ffffff" text-anchor="middle">?</text>
+            </svg>
+          </div>
+          <div class="card-title">Can AI Replace a Whole Team?</div>
+          <div class="card-subtitle">Autonomous Engineering Squad</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">⚡</span><span>Can AI handle architecture and code?</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🔍</span><span>Can AI verify edge cases and bugs?</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🛡️</span><span>Can it run without hallucinating?</span></div>
+          </div>
+          <div class="badge-bottom badge-neutral">⚡ Autonomous Team Possible?</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">AI এজেন্ট দিয়ে কি <span class="hl-blue">পুরো সফটওয়্যার টিম</span> তৈরি করা সম্ভব?</div>
+        </div>
+      </div>
+
+      <!-- SCENE 3 (12.8s - 23.0s): Architectural Solution -->
+      <div id="scene3" class="scene clip" data-start="12.8" data-duration="10.2">
+        <div class="badge-top">THE ARCHITECTURAL SOLUTION</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 multi-agent-workflow.system</div>
+          </div>
+          <div class="avatar-circle av-gold">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="#ca8a04">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div class="card-title">Multi-Agent Workflow</div>
+          <div class="card-subtitle">Specialized AI Squad Working Together</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">🧠</span><span>Not a single generic chatbot</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🎯</span><span>Specialized agents collaborating like a real company</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🔄</span><span>Modular handoffs & state synchronization</span></div>
+          </div>
+          <div class="badge-bottom badge-success">🧠 Multi-Agent Workflow Engine</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">হ্যাঁ! এর একটি পদ্ধতি হলো <span class="hl-green">মাল্টি-এজেন্ট ওয়ার্কফ্লো!</span></div>
+        </div>
+      </div>
+
+      <!-- SCENE 4 (23.0s - 28.5s): 1. PLANNING AGENT (Single Dedicated Card) -->
+      <div id="scene4" class="scene clip" data-start="23.0" data-duration="5.5">
+        <div class="badge-top">AGENT 1 OF 6: SPECIFICATION</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 planning-agent.spec</div>
+          </div>
+          <div class="avatar-circle av-blue">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 22L22 2v20H2z"/>
+              <path d="M6 18h4"/>
+              <path d="M6 14h2"/>
+              <path d="M14 18v-4"/>
+            </svg>
+          </div>
+          <div class="card-title">১. Planning Agent</div>
+          <div class="card-subtitle">System Architecture & Blueprint Master</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">📋</span><span>Analyzes product requirements & user stories</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🗺️</span><span>Breaks down complex goals into ordered tasks</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">📐</span><span>Writes formal technical specifications</span></div>
+          </div>
+          <div class="badge-bottom badge-info">🚀 1. Planning Specification Agent</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">১. <span class="hl-blue">প্ল্যানিং এজেন্ট:</span> রিকোয়ারমেন্টস ও টাস্ক ব্লুপ্রিন্ট তৈরি করে</div>
+        </div>
+      </div>
+
+      <!-- SCENE 5 (28.5s - 33.0s): 2. DESIGN AGENT (Single Dedicated Card) -->
+      <div id="scene5" class="scene clip" data-start="28.5" data-duration="4.5">
+        <div class="badge-top">AGENT 2 OF 6: UI/UX & STYLING</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 design-agent.ui</div>
+          </div>
+          <div class="avatar-circle av-purple">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#8e44ad" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="#8e44ad"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="#8e44ad"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="#8e44ad"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="#8e44ad"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-5.5-4.5-10-10-10z"/>
+            </svg>
+          </div>
+          <div class="card-title">২. Design Agent</div>
+          <div class="card-subtitle">Visual Systems & Responsive Layouts</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">✨</span><span>Crafts modern UI wireframes and visual tokens</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">📱</span><span>Responsive design for mobile, tablet, and desktop</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🎯</span><span>Accessible color palettes & micro-interactions</span></div>
+          </div>
+          <div class="badge-bottom badge-purple">🎨 2. UI/UX Design Agent</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">২. <span class="hl-purple">ডিজাইন এজেন্ট:</span> ইউআই/ইউএক্স ও রেসপনসিভ ডিজাইন বানায়</div>
+        </div>
+      </div>
+
+      <!-- SCENE 6 (33.0s - 37.2s): 3. CODING AGENT (Single Dedicated Card) -->
+      <div id="scene6" class="scene clip" data-start="33.0" data-duration="4.2">
+        <div class="badge-top">AGENT 3 OF 6: IMPLEMENTATION</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 coding-agent.dev</div>
+          </div>
+          <div class="avatar-circle av-green">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+              <polyline points="7 9 10 12 7 15"/>
+              <line x1="13" y1="15" x2="17" y2="15"/>
+            </svg>
+          </div>
+          <div class="card-title">৩. Coding Agent</div>
+          <div class="card-subtitle">Full-Stack Code Implementation Engine</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">⚡</span><span>Writes modular, scalable production code</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🎯</span><span>Strictly follows the technical specification</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🛡️</span><span>Zero speculative code or unnecessary bloat</span></div>
+          </div>
+          <div class="badge-bottom badge-success">⚙️ 3. Code Implementation Agent</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">৩. <span class="hl-green">কোডিং এজেন্ট:</span> স্পেক অনুযায়ী ক্লিন প্রোডাকশন কোড লেখে</div>
+        </div>
+      </div>
+
+      <!-- SCENE 7 (37.2s - 41.5s): 4. TESTING AGENT (Single Dedicated Card) -->
+      <div id="scene7" class="scene clip" data-start="37.2" data-duration="4.3">
+        <div class="badge-top">AGENT 4 OF 6: QUALITY ASSURANCE</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 testing-agent.test</div>
+          </div>
+          <div class="avatar-circle av-amber">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 2v7.31L4.69 17.5a2 2 0 0 0 1.69 2.5h11.24a2 2 0 0 0 1.69-2.5L14 9.31V2"/>
+              <line x1="8.5" y1="2" x2="15.5" y2="2"/>
+              <line x1="7" y1="14" x2="17" y2="14"/>
+            </svg>
+          </div>
+          <div class="card-title">৪. Testing Agent</div>
+          <div class="card-subtitle">Automated QA & Regression Protection</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">🧪</span><span>Executes unit and integration test suites</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🔍</span><span>Verifies edge cases and catches regression bugs</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">✅</span><span>Ensures zero breaking changes reach production</span></div>
+          </div>
+          <div class="badge-bottom badge-warning">🧪 4. Automated Testing Agent</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">৪. <span class="hl-amber">টেস্টিং এজেন্ট:</span> ইউনিট ও রিগ্রেশন টেস্ট রান করে</div>
+        </div>
+      </div>
+
+      <!-- SCENE 8 (41.5s - 46.5s): 5. REVIEW AGENT (Single Dedicated Card) -->
+      <div id="scene8" class="scene clip" data-start="41.5" data-duration="5.0">
+        <div class="badge-top">AGENT 5 OF 6: SECURITY & AUDIT</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 review-agent.audit</div>
+          </div>
+          <div class="avatar-circle av-red">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <path d="M11 8v6"/>
+              <path d="M8 11h6"/>
+            </svg>
+          </div>
+          <div class="card-title">৫. Review Agent</div>
+          <div class="card-subtitle">Zero-Trust Security & Code Audit</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">🛡️</span><span>Scans for OWASP security vulnerabilities</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🔍</span><span>Audits architectural standards and best practices</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🚨</span><span>Blocks insecure code before human sign-off</span></div>
+          </div>
+          <div class="badge-bottom badge-warning">🛡️ 5. Security & Review Agent</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">৫. <span class="hl-red">রিভিউ এজেন্ট:</span> কোড অডিট ও সিকিউরিটি চেক করে</div>
+        </div>
+      </div>
+
+      <!-- SCENE 9 (46.5s - 50.5s): 6. ORCHESTRATOR AGENT (Single Dedicated Card) -->
+      <div id="scene9" class="scene clip" data-start="46.5" data-duration="4.0">
+        <div class="badge-top">AGENT 6 OF 6: CENTRAL ORCHESTRATION</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 orchestrator.hub</div>
+          </div>
+          <div class="avatar-circle av-indigo">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="2" y1="20" x2="22" y2="20"/>
+              <line x1="4" y1="10" x2="4" y2="20"/>
+              <line x1="9" y1="10" x2="9" y2="20"/>
+              <line x1="15" y1="10" x2="15" y2="20"/>
+              <line x1="20" y1="10" x2="20" y2="20"/>
+              <path d="M12 2L2 7h20L12 2z"/>
+            </svg>
+          </div>
+          <div class="card-title">৬. Orchestrator Agent</div>
+          <div class="card-subtitle">Autonomous Swarm Dispatcher & Coordinator</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">🧠</span><span>Coordinates all 5 specialized agents seamlessly</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🔄</span><span>Routes data, task state, and error handling</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">👤</span><span>Manages human-in-the-loop approvals</span></div>
+          </div>
+          <div class="badge-bottom badge-info">🧠 6. Central Orchestrator Agent</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">৬. <span class="hl-indigo">অর্কেস্ট্রেটর এজেন্ট:</span> পুরো ওয়ার্কফ্লো কোঅর্ডিনেট করে</div>
+        </div>
+      </div>
+
+      <!-- SCENE 10 (50.5s - 60.5s): Critical Success Pillars -->
+      <div id="scene10" class="scene clip" data-start="50.5" data-duration="10.0">
+        <div class="badge-top">CRITICAL SUCCESS PILLARS</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 human-in-the-loop.safety</div>
+          </div>
+          <div class="avatar-circle av-gold">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="card-title">3 Golden Rules</div>
+          <div class="card-subtitle">Zero Hallucination Engineering</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">📑</span><span>1. Proper Context Management & Hygiene</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">🎯</span><span>2. Clear & Ambiguity-Free Prompting</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">👤</span><span>3. Human Final Review & Sign-Off</span></div>
+          </div>
+          <div class="badge-bottom badge-warning">🛡️ Zero Hallucination Guarantee</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">সঠিক কনটেক্সট, ক্লিয়ার প্রম্পটিং এবং মানুষের <span class="hl-red">ফাইনাল রিভিউ</span></div>
+        </div>
+      </div>
+
+      <!-- SCENE 11 (60.5s - 76.0s): The New Superpower & CTA -->
+      <div id="scene11" class="scene clip" data-start="60.5" data-duration="15.5">
+        <div class="badge-top">THE FUTURE OF SOFTWARE</div>
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+            <div class="url-bar">🔒 your-ai-software-agency.org</div>
+          </div>
+          <div class="avatar-circle av-blue">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+              <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+              <path d="M9 12H4s.55-3.03 2-4.5c1.62-1.63 5-2.5 5-2.5"/>
+              <path d="M15 15v5s3.03-.55 4.5-2c1.63-1.62 2.5-5 2.5-5"/>
+            </svg>
+          </div>
+          <div class="card-title">Supercharge Your Team</div>
+          <div class="card-subtitle">The Autonomous Software Engineering Era</div>
+          <div class="feature-list">
+            <div class="feature-item"><span class="feat-icon-svg">💡</span><span>AI won't replace human engineers</span></div>
+            <div class="feature-item"><span class="feat-icon-svg">⚡</span><span>Engineers utilizing multi-agent squads will win</span></div>
+          </div>
+          <div style="margin-top:20px; background:#0071e3; color:#ffffff; padding:15px 36px; border-radius:999px; font-weight:800; font-size:24px; box-shadow:0 10px 25px rgba(0,113,227,0.35); text-align:center;">
+            💬 Drop Your Thoughts Below
+          </div>
+          <div class="badge-bottom badge-success">✨ The Autonomous Software Era</div>
+        </div>
+        <div class="subtitle-container">
+          <div class="subtitle-text">আপনার সফটওয়্যার টিমে মাল্টি-এজেন্ট সিস্টেম <span class="hl-blue">কীভাবে কাজে লাগাবেন?</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GSAP Master Animation Timeline: Pure Left-In & Right-Out Directional Motion -->
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      const scenes = [
+        { id: "#scene1", start: 0.0, end: 7.2 },
+        { id: "#scene2", start: 7.2, end: 12.8 },
+        { id: "#scene3", start: 12.8, end: 23.0 },
+        { id: "#scene4", start: 23.0, end: 28.5 },
+        { id: "#scene5", start: 28.5, end: 33.0 },
+        { id: "#scene6", start: 33.0, end: 37.2 },
+        { id: "#scene7", start: 37.2, end: 41.5 },
+        { id: "#scene8", start: 41.5, end: 46.5 },
+        { id: "#scene9", start: 46.5, end: 50.5 },
+        { id: "#scene10", start: 50.5, end: 60.5 },
+        { id: "#scene11", start: 60.5, end: 76.0 },
+      ];
+
+      scenes.forEach((sc, idx) => {
+        const sceneEl = sc.id;
+        const cardEl = `${sc.id} .mac-window`;
+        const topBadgeEl = `${sc.id} .badge-top`;
+        const subEl = `${sc.id} .subtitle-container`;
+
+        // 1. Scene Visibility On
+        tl.set(sceneEl, { visibility: "visible", opacity: 1 }, sc.start);
+
+        // 2. Top Badge Slide Down
+        tl.fromTo(topBadgeEl, 
+          { y: -30, opacity: 0 }, 
+          { y: 0, opacity: 1, duration: 0.30, ease: "power2.out" }, 
+          sc.start
+        );
+
+        // 3. Card Slides In from the LEFT with Spring Pop! (Exact user requirement)
+        tl.fromTo(cardEl, 
+          { x: -1100, scale: 0.88, opacity: 0 }, 
+          { x: 0, scale: 1.0, opacity: 1, duration: 0.48, ease: "back.out(1.35)" }, 
+          sc.start
+        );
+
+        // 4. Subtitle Slides In from the Left with Smooth Ease
+        tl.fromTo(subEl, 
+          { x: -500, opacity: 0 }, 
+          { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 
+          sc.start + 0.10
+        );
+
+        // 5. Card Slides Out to the RIGHT before the next scene starts! (Exact user requirement)
+        if (idx < scenes.length - 1) {
+          const exitTime = sc.end - 0.22;
+          // Card slides out towards the RIGHT
+          tl.to(cardEl, { x: 1100, scale: 0.94, opacity: 0, duration: 0.22, ease: "power2.in" }, exitTime);
+          // Subtitle slides out towards the RIGHT
+          tl.to(subEl, { x: 500, opacity: 0, duration: 0.18, ease: "power2.in" }, exitTime);
+          tl.to(topBadgeEl, { opacity: 0, duration: 0.15, ease: "power2.in" }, exitTime);
+          tl.set(sceneEl, { visibility: "hidden" }, sc.end);
+        }
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

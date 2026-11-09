@@ -8,12 +8,14 @@
 auth.json
 auth.lock
 
-# SQLite WAL and active databases with transient states
+# SQLite active databases and transient states
+*.db
 *.db-wal
 *.db-shm
 *.sock
 *.pid
 *.lock
+*.tmp
 
 # Node.js
 node_modules/
@@ -43,12 +45,55 @@ dist/
 build/
 .next/
 out/
+.vercel
 
-# Local Agent Data and Sub-Repositories (Ignored for Lean Multi-Cloud Deployment)
-hermes/
-openclaw/
-claude/
+# Hermes: Exclude heavy runtime/tools/caches, KEEP agents, bin, SOUL.md, docs
+hermes/tools/
+hermes/hermes-agent/
+hermes/cache/
+hermes/logs/
+hermes/sessions/
+hermes/memories/
+hermes/terminal-sessions/
+hermes/audio_cache/
+hermes/image_cache/
+hermes/pending_messages/
+hermes/pairing/
+hermes/migration/
+hermes/installs/
+hermes/plugins/
+hermes/plugin-update-checks/
+hermes/runtime/
+hermes/backups/
+hermes/cron/
+hermes/state/
+hermes/channel_directory.json
+hermes/spawn-ledger.json
+hermes/gateway_state.json
+hermes/models_dev_cache*
+hermes/provider_models_cache*
+hermes/gateway-starts.log
+hermes/.skills_prompt_snapshot.json
+hermes/.env*
+hermes/auth.json
+
+# OpenClaw: Exclude heavy runtime/npm, KEEP agents, flows, plugin-skills, plugins, config template
+openclaw/npm/
+openclaw/logs/
+openclaw/tmp/
+openclaw/state/
+openclaw/memory/
+openclaw/completions/
+openclaw/tasks/
+openclaw/workspace/
+openclaw/openclaw.json
+openclaw/*.bak*
+openclaw/*.key
+openclaw/.env*
+
+# Sub-repositories with their own git
 strix/
 strix-config/
-.vercel
-.env*
+claude/
+*.sqlite*
+onyx/

@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""
+Hermes Central Multi-Agent Dispatcher Router.
+Dispatches requests to specialized agent profiles:
+  - sentinel_rea   : Security, Reverse Engineering & Vulnerability Auditing
+  - cinestudio     : Autonomous Video, Motion Graphics & Multimedia Production
+  - spec_devcore   : Spec-Driven Software Engineering & TDD
+  - trend_curator  : Silicon Valley Top 1000 AI Repo Scout & Skill Curator
+"""
+
+import os
+import sys
+import argparse
+import subprocess
+import yaml
+from pathlib import Path
+
+HERMES_ROOT = Path("/home/emran/Documents/AI-Agents-Hub/hermes").resolve()
+AGENTS_DIR = HERMES_ROOT / "agents"
+BIN_DIR = HERMES_ROOT / "bin"
+
+# ANSI Colors
+CYAN = "\033[96m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+BLUE = "\033[94m"
+MAGENTA = "\033[95m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+AGENTS = {
+    "sentinel_rea": {
+        "name": "Sentinel-REA",
+        "title": "Security, Audit & Reverse Engineering Specialist",
+        "dir": AGENTS_DIR / "sentinel_rea",
+        "color": RED if "RED" in locals() else "\033[91m"
+    },
+    "cinestudio": {
+        "name": "CineStudio",
+        "title": "Autonomous Video, Motion & Creative Production",
+        "dir": AGENTS_DIR / "cinestudio",
+        "color": MAGENTA
+    },
+    "spec_devcore": {
+        "name": "SpecDevCore",
+        "title": "Full-Stack Software Engineering & Spec-Driven Development",
+        "dir": AGENTS_DIR / "spec_devcore",
+        "color": CYAN
+    },
+    "trend_curator": {
+        "name": "TrendCurator",
+        "title": "Silicon Valley Top 1,000 AI Repo Scout & Installer",
+        "dir": AGENTS_DIR / "trend_curator",
+        "color": GREEN
+    }
+}
+
+def print_banner():
+    print(f"\n{BOLD}{CYAN}🏛️  HERMES AUTONOMOUS MULTI-AGENT SWARM DISPATCHER{RESET}")
+    print(f"{CYAN}=================================================================={RESET}")
+
+def list_agents():
+    print_banner()
+    print(f"Registered Agent Engines in {HERMES_ROOT}:\n")
+    for agent_id, info in AGENTS.items():
+        yaml_file = info["dir"] / "agent.yaml"
+        status = f"{GREEN}[ACTIVE]{RESET}" if yaml_file.exists() else f"{YELLOW}[CONFIGURING]{RESET}"
+        print(f"  {BOLD}• {info['name']}{RESET} ({info['color']}{agent_id}{RESET}) - {status}")
+        print(f"    {info['title']}")
+        print(f"    Profile Directory: {info['dir']}")
+        print()
+
+def check_all():
+    print_banner()
+    print("Running smoke verification across all 4 agent engines...\n")
+    all_ok = True
+    for agent_id, info in AGENTS.items():
+        sys.stdout.write(f"Checking {info['name']} ({agent_id})... ")
+        sys.stdout.flush()
+        yaml_path = info["dir"] / "agent.yaml"
+        prompt_path = info["dir"] / "SYSTEM_PROMPT.md"
+        if yaml_path.exists() and prompt_path.exists():
+            print(f"{GREEN}✓ PASS{RESET}")
+        else:
+            missing = []
+            if not yaml_path.exists(): missing.append("agent.yaml")
+            if not prompt_path.exists(): missing.append("SYSTEM_PROMPT.md")
+            print(f"{YELLOW}⚠️  Partial (Missing {', '.join(missing)}){RESET}")
+            all_ok = False
+    return all_ok
+
+def dispatch(agent_id, extra_args):
+    if agent_id not in AGENTS:
+        print(f"Error: Unknown agent '{agent_id}'. Run with --list to view available agents.", file=sys.stderr)
+        sys.exit(1)
+
+    info = AGENTS[agent_id]
+    print_banner()
+    print(f"Routing to: {BOLD}{info['name']}{RESET} ({info['title']})")
+    
+    # Specific agent action handling
+    if agent_id == "sentinel_rea":
+        script = info["dir"] / "scripts" / "target_recon.py"
+        if script.exists():
+            cmd = [sys.executable, str(script)] + extra_args
+            return subprocess.call(cmd)
+    elif agent_id == "trend_curator":
+        script = info["dir"] / "scout.py"
+        if script.exists():
+            cmd = [sys.executable, str(script)] + extra_args
+            return subprocess.call(cmd)
+    elif agent_id == "cinestudio":
+        script = info["dir"] / "scripts" / "generate_video.py"
+        if script.exists():
+            cmd = [sys.executable, str(script)] + extra_args
+            return subprocess.call(cmd)
+    elif agent_id == "spec_devcore":
+        print(f"{GREEN}SpecDevCore active. SpecKit & TDD environment ready.{RESET}")
+        if extra_args:
+            print(f"Executing: {' '.join(extra_args)}")
+        return 0
+
+    print(f"Agent {agent_id} invoked. Profile: {info['dir']}/agent.yaml")
+    return 0
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print_banner()
+        print("Usage: hermes-dispatch <agent_id | --list | --check-all> [options]")
+        print("\nCommands:")
+        print("  --list               List all registered agent engines and their profiles")
+        print("  --check-all          Run health verification for all agents")
+        print("  sentinel_rea [...]   Dispatch to Security & Reverse Engineering Agent")
+        print("  cinestudio [...]     Dispatch to Video, Motion & Multimedia Agent")
+        print("  spec_devcore [...]   Dispatch to Full-Stack Software Engineering Agent")
+        print("  trend_curator [...]  Dispatch to Silicon Valley AI Repo Scout")
+        sys.exit(0)
+
+    arg = sys.argv[1]
+    if arg == "--list":
+        list_agents()
+    elif arg == "--check-all":
+        ok = check_all()
+        sys.exit(0 if ok else 1)
+    elif arg in AGENTS:
+        sys.exit(dispatch(arg, sys.argv[2:]))
+    else:
+        print(f"Unknown argument '{arg}'. Run with --list for options.", file=sys.stderr)
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()

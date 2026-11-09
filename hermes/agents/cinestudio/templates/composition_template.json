@@ -1,0 +1,32 @@
+{
+  "project": "CineStudio-HyperFrames-Template",
+  "version": "1.0.0",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "duration_frames": 3600
+  },
+  "tracks": [
+    {
+      "id": "background-motion",
+      "type": "webgl",
+      "shader": "particle_field",
+      "opacity": 0.85
+    },
+    {
+      "id": "narration-track",
+      "type": "audio",
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "ducking": true
+    },
+    {
+      "id": "kinetic-text",
+      "type": "html-animation",
+      "engine": "gsap",
+      "font": "Montserrat",
+      "style": "bold-pop"
+    }
+  ]
+}

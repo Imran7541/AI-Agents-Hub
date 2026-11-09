@@ -1,0 +1,32 @@
+{
+  "identity": {
+    "root": "/home/emran/.hermes/hermes-agent",
+    "home": "/home/emran/.hermes",
+    "head": "bf0203a794a07aac3ff764972ab9087baa4e4f4e",
+    "origin": "https://github.com/NousResearch/hermes-agent.git",
+    "branch": "main",
+    "channel": "stable",
+    "embedded": null,
+    "branchOverride": false,
+    "channelProtocol": 3,
+    "forwardOnly": true
+  },
+  "ts": 1793220547.6207907,
+  "status": {
+    "supported": true,
+    "hermesRoot": "/home/emran/.hermes/hermes-agent",
+    "behind": 0,
+    "commits": [],
+    "currentSha": "bf0203a794a07aac3ff764972ab9087baa4e4f4e",
+    "currentBranch": "HEAD",
+    "dirty": false,
+    "channel": "stable",
+    "fetchedAt": 1793220547620,
+    "targetSha": "bf0203a794a07aac3ff764972ab9087baa4e4f4e",
+    "updateAvailable": false,
+    "sourceVersion": "0.22.5",
+    "buildId": null,
+    "aheadOfRelease": false,
+    "rollback": false
+  }
+}
