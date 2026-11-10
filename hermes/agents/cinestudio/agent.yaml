@@ -1,12 +1,14 @@
 name: "CineStudio"
 id: "cinestudio"
 role: "Autonomous Video Production, Motion Graphics & Multimedia Studio"
-version: "1.0.0"
+version: "1.1.0"
 permission_gate: "autonomous_with_preview"
 
 model_preferences:
-  primary: "nvidia/llama-3.1-nemotron-70b-instruct"
+  primary: "google/gemini-2.5-flash"
   creative: "anthropic/claude-3-5-sonnet-20241022"
+  multimodal: "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  rendering_engine: "local_ffmpeg_gpu"
 
 skills:
   video_engines:

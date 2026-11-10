@@ -1,12 +1,19 @@
 name: "Sentinel-REA"
 id: "sentinel_rea"
 role: "Security Research, Vulnerability Audit & Reverse Engineering Specialist"
-version: "1.0.0"
+version: "1.1.0"
 permission_gate: "mandatory_human_approval"
 
 model_preferences:
   primary: "nvidia/llama-3.1-nemotron-70b-instruct"
+  reasoning: "deepseek/deepseek-r1"
   fallback: "google/gemini-2.5-pro"
+
+tools_paths:
+  ghidra: "/home/emran/.local/bin/ghidra"
+  frida: "/home/emran/.local/bin/frida"
+  tshark: "/home/emran/.local/bin/tshark"
+  scrapling: "/home/emran/.local/bin/scrapling"
 
 skills:
   core:
@@ -19,11 +26,12 @@ skills:
     - "rea-pcap"
     - "rea-wasm"
     - "reverse-engineer-anything"
-  security_audit:
+  reverse_engineering_and_tools:
     - "ghidra"
+    - "frida"
+    - "wireshark-tshark"
+    - "scrapling"
     - "api-fuzzer"
-    - "kaido-recon-agent"
-    - "kaido-exploit-helper"
     - "subdomain-recon"
     - "owasp-top-10-testing"
     - "web-app-penetration-testing"
@@ -34,9 +42,13 @@ skills:
     - "js-secret-scanner"
   guardrails:
     - "zero-trust-guardrails"
+    - "permission-gate"
 
 workflows:
   - "reconnaissance"
   - "surface_mapping"
   - "bundle_extraction"
+  - "binary_decompilation_ghidra"
+  - "dynamic_instrumentation_frida"
+  - "packet_capture_tshark"
   - "permission_gated_probing"

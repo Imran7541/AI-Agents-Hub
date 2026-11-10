@@ -114,9 +114,21 @@ def scan_trending_ai_repos(mock_mode: bool = False):
     top_picks = score_and_rank_candidates(candidates)
     print(f"{GREEN}✓ Selected {len(top_picks)} elite candidates for installation review.{RESET}")
 
+    summary_only = "--summary" in sys.argv or "--no-prompt" in sys.argv or "--list-only" in sys.argv
     for idx, pick in enumerate(top_picks, 1):
-        print(f"\n[{idx}/{len(top_picks)}] Presenting proposal for approval:")
-        present_proposal_and_prompt(pick)
+        if summary_only:
+            name = pick.get("name")
+            repo_url = pick.get("repo_url")
+            target_agent = pick.get("synergy_target")
+            desc = pick.get("description")
+            stars = pick.get("stars", 0)
+            print(f"\n{BOLD}{CYAN}[{idx}/{len(top_picks)}] {name}{RESET} (⭐ {stars})")
+            print(f"  • Repository:    {repo_url}")
+            print(f"  • Target Agent:  {GREEN}{target_agent}{RESET}")
+            print(f"  • Benefit:       {desc}")
+        else:
+            print(f"\n[{idx}/{len(top_picks)}] Presenting proposal for approval:")
+            present_proposal_and_prompt(pick)
 
     print(f"\n{GREEN}✓ TrendCurator scouting cycle finished.{RESET}\n")
 

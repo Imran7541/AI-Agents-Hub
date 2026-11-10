@@ -95,6 +95,11 @@ openclaw/.env*
 strix/
 strix-config/
 claude/
-*.sqlite*
 onyx/
+openclaw/flows/
 hermes/skills/.hub/
+hermes/agents/cinestudio/renders/
+*.mp4
+hermes/skills/.usage.json
+hermes/source-checks/
+hermes/gateway/discord_nonconversational_messages.json

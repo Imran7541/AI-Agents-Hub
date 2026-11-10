@@ -73,8 +73,8 @@
   },
   "renders": {
     "latest": {
-      "id": "b700d635-78c4-4987-bbb3-dc50ac98777d",
-      "completedAt": 1794113406237,
+      "id": "36c0af84-f479-4398-8931-385bfa29f11a",
+      "completedAt": 1794204409913,
       "output": "/tmp/hf_raw_video.mp4",
       "status": "completed",
       "revision": "e7502f65-5ee4-4f32-9436-fe36fd3c7123"

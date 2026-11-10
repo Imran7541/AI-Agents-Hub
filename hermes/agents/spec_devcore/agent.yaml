@@ -1,12 +1,14 @@
 name: "SpecDevCore"
 id: "spec_devcore"
 role: "Full-Stack Software Engineering & Spec-Driven Development Specialist"
-version: "1.0.0"
+version: "1.1.0"
 permission_gate: "spec_first_with_vibe_diff"
 
 model_preferences:
-  primary: "nvidia/llama-3.1-nemotron-70b-instruct"
+  primary: "qwen/qwen-2.5-coder-32b-instruct"
   coding: "anthropic/claude-3-5-sonnet-20241022"
+  reasoning: "deepseek/deepseek-r1"
+  general: "nvidia/llama-3.1-nemotron-70b-instruct"
 
 skills:
   specification_and_planning:
